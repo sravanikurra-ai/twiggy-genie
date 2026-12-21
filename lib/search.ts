@@ -1,0 +1,55 @@
+import { sql } from "./db";
+import { isSafe } from "./guardrails";
+
+const CENTRES: Record<string, number[]> = {
+  Bengaluru: [12.9716, 77.5946], Mumbai: [19.076, 72.8777],
+  Delhi: [28.6139, 77.209], Hyderabad: [17.385, 78.4867],
+  Chennai: [13.0827, 80.2707], Pune: [18.5204, 73.8567],
+};
+
+// distance between two map points, in km
+function km(lat1: number, lng1: number, lat2: number, lng2: number) {
+  const rad = Math.PI / 180;
+  const x = (lng2 - lng1) * rad * Math.cos(((lat1 + lat2) / 2) * rad);
+  const y = (lat2 - lat1) * rad;
+  return Math.sqrt(x * x + y * y) * 6371;
+}
+
+export type Filters = {
+  cuisine?: string; veg?: boolean; maxPrice?: number;
+  minRating?: number; maxEta?: number;
+};
+
+export async function searchRestaurants(user: Record<string, any>, f: Filters) {
+  const places = await sql`
+    select id, name, cuisine, rating, lat, lng from restaurants
+    where city = ${user.city} and is_open
+  `;
+  const dishes = await sql`
+    select d.* from dishes d join restaurants r on r.id = d.restaurant_id
+    where r.city = ${user.city} and r.is_open
+  `;
+  const [lat, lng] = user.lat != null ? [user.lat, user.lng] : CENTRES[user.city];
+
+  const results = [];
+  for (const p of places) {
+    if (f.cuisine && p.cuisine.toLowerCase() !== f.cuisine.toLowerCase()) continue;
+    if (f.minRating && p.rating < f.minRating) continue;
+
+    const good = dishes.filter((d: any) =>
+      d.restaurant_id === p.id &&
+      isSafe(d, user) &&
+      (!f.veg || d.veg_type === "veg") &&
+      (!f.maxPrice || d.price <= f.maxPrice)
+    );
+    if (good.length === 0) continue;
+
+    // cooking time + travel time (about 2.4 minutes per km)
+    const prep = Math.min(...good.map((d) => d.prep_minutes));
+    const eta = Math.round(prep + km(lat, lng, p.lat, p.lng) * 2.4);
+    if (f.maxEta && eta > f.maxEta) continue;
+
+    results.push({ id: p.id, name: p.name, cuisine: p.cuisine, rating: p.rating, eta });
+  }
+  return results.sort((a, b) => a.eta - b.eta);
+}
