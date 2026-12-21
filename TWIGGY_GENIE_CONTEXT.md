@@ -109,8 +109,8 @@ Bonus only after all mandatory items work. Easiest: Hinglish, then time-of-day s
 
 ## 11. AI usage log (fill daily)
 | Date | Tool | Used for | What I checked or changed |
-|---|---|---|---|
+| 21 Dec | Claude | Schema, seed, token API, search, safety guard | Ran and tested each step |
 
 ## 12. Progress
-- Current phase: not started
+- Current phase: Menu and cart
 - Open items: get the dataset files; check how closed restaurants are marked in the data
