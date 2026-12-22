@@ -1,8 +1,7 @@
-export function isSafe(
-  dish: { veg_type: string; jain_friendly: boolean; allergens: string[] },
-  user: { diet: string; allergens: string[] }
-) {
-  if (dish.allergens.some((a) => user.allergens.includes(a))) return false;
+type Bag = Record<string, any>; // any bag of fields from the database
+
+export function isSafe(dish: Bag, user: Bag) {
+  if (dish.allergens.some((a: string) => user.allergens.includes(a))) return false;
   if (user.diet === "veg") return dish.veg_type === "veg";
   if (user.diet === "jain") return dish.veg_type === "veg" && dish.jain_friendly;
   if (user.diet === "eggetarian") return dish.veg_type !== "nonveg";
