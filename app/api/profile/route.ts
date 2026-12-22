@@ -3,7 +3,7 @@ import { getUser } from "../../../lib/auth";
 import { checkProfile } from "../../../lib/profile";
 
 // only these fields are ever sent back (never the password)
-const show = (u: Record<string, any>) => ({
+const show = (u: Record<string, unknown>) => ({
   email: u.email, diet: u.diet, allergens: u.allergens,
   city: u.city, address: u.address, budget: u.budget,
 });
