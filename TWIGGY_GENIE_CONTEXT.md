@@ -110,6 +110,7 @@ Bonus only after all mandatory items work. Easiest: Hinglish, then time-of-day s
 ## 11. AI usage log (fill daily)
 | Date | Tool | Used for | What I checked or changed |
 | 21 Dec | Claude | Schema, seed, token API, search, safety guard | Ran and tested each step |
+| 22 Dec | Claude | Sign-up, log-in, profile, MCP server, order flow | Ran tests locally and live; fixed a type error with the build log |
 
 ## 12. Progress
 - Current phase: Menu and cart
