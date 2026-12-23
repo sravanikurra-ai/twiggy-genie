@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { sql } from "./db";
 import { viewCart } from "./cart";
 import { isSafe } from "./guardrails";
+import type { Row } from "./types";
 
-type User = Record<string, any>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // read the basket again and re-check every dish
-async function checkCart(user: User) {
+async function checkCart(user: Row) {
   const { items, total } = await viewCart(user);
   if (items.length === 0) return { error: "Basket is empty" };
 
@@ -17,7 +17,7 @@ async function checkCart(user: User) {
     join restaurants r on r.id = d.restaurant_id
     where c.user_id = ${user.id}
   `;
-  if (dishes.some((d: any) => !d.is_open || !isSafe(d, user as any)))
+  if (dishes.some((d) => !d.is_open || !isSafe(d, user)))
     return { error: "Basket has a closed or unsafe dish" };
 
   // fingerprint of the basket
@@ -25,7 +25,7 @@ async function checkCart(user: User) {
   return { items, total, hash, restaurantId: dishes[0].restaurant_id };
 }
 
-export async function previewOrder(user: User) {
+export async function previewOrder(user: Row) {
   const cart = await checkCart(user);
   if ("error" in cart) return cart;
 
@@ -43,7 +43,7 @@ export async function previewOrder(user: User) {
   };
 }
 
-export async function placeOrder(user: User, id: string, confirmHighValue: boolean) {
+export async function placeOrder(user: Row, id: string, confirmHighValue: boolean) {
   if (!UUID.test(id)) return { error: "Invalid confirmation id" };
 
   const [slip] = await sql`
@@ -79,7 +79,7 @@ export async function placeOrder(user: User, id: string, confirmHighValue: boole
   return order ? { orderId: order.id, status: "PLACED" } : { error: "Already used" };
 }
 
-export async function trackOrder(user: User, id: string) {
+export async function trackOrder(user: Row, id: string) {
   if (!UUID.test(id)) return { error: "Order not found" };
   const [o] = await sql`select * from orders where id = ${id} and user_id = ${user.id}`;
   if (!o) return { error: "Order not found" };
@@ -95,7 +95,7 @@ export async function trackOrder(user: User, id: string) {
   return { orderId: o.id, status, items: o.items, total: o.total };
 }
 
-export async function cancelOrder(user: User, id: string) {
+export async function cancelOrder(user: Row, id: string) {
   if (!UUID.test(id)) return { error: "Order not found" };
   const [o] = await sql`
     update orders set cancelled_at = now()

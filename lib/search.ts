@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { isSafe } from "./guardrails";
+import type { Row } from "./types";
 
 const CENTRES: Record<string, number[]> = {
   Bengaluru: [12.9716, 77.5946], Mumbai: [19.076, 72.8777],
@@ -20,7 +21,7 @@ export type Filters = {
   minRating?: number; maxEta?: number;
 };
 
-export async function searchRestaurants(user: Record<string, any>, f: Filters) {
+export async function searchRestaurants(user: Row, f: Filters) {
   const places = await sql`
     select id, name, cuisine, rating, lat, lng from restaurants
     where city = ${user.city} and is_open
@@ -36,7 +37,7 @@ export async function searchRestaurants(user: Record<string, any>, f: Filters) {
     if (f.cuisine && p.cuisine.toLowerCase() !== f.cuisine.toLowerCase()) continue;
     if (f.minRating && p.rating < f.minRating) continue;
 
-    const good = dishes.filter((d: any) =>
+    const good = dishes.filter((d) =>
       d.restaurant_id === p.id &&
       isSafe(d, user) &&
       (!f.veg || d.veg_type === "veg") &&

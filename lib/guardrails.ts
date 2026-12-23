@@ -1,6 +1,6 @@
-type Bag = Record<string, any>; // any bag of fields from the database
+import type { Row } from "./types";
 
-export function isSafe(dish: Bag, user: Bag) {
+export function isSafe(dish: Row, user: Row) {
   if (dish.allergens.some((a: string) => user.allergens.includes(a))) return false;
   if (user.diet === "veg") return dish.veg_type === "veg";
   if (user.diet === "jain") return dish.veg_type === "veg" && dish.jain_friendly;

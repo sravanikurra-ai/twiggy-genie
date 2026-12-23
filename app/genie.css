@@ -1,0 +1,34 @@
+.page { min-height: 100vh; background: #f6f6f4; color: #1d1d1b; padding: 16px; font-family: system-ui, sans-serif; }
+.page * { box-sizing: border-box; }
+.top { display: flex; gap: 12px; align-items: center; max-width: 1000px; margin: 0 auto 12px; }
+.top .muted { flex: 1; }
+.grid { display: grid; grid-template-columns: 1fr 280px; gap: 16px; max-width: 1000px; margin: 0 auto; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.card { background: #fff; border: 1px solid #e3e3df; border-radius: 12px; padding: 16px; }
+.muted { color: #6b6b66; font-size: 14px; }
+.error { color: #b3261e; font-size: 14px; }
+.auth { max-width: 380px; margin: 40px auto; display: flex; flex-direction: column; gap: 12px; }
+.auth label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.auth fieldset { border: 1px solid #e3e3df; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.auth .check { flex-direction: row; align-items: center; gap: 4px; }
+.page input:not([type="checkbox"]), .page select { padding: 10px; border: 1px solid #c9c9c3; border-radius: 8px; font-size: 15px; background: #fff; color: #1d1d1b; }
+.page button { padding: 10px 16px; border: 0; border-radius: 8px; background: #fc8019; color: #fff; font-size: 15px; cursor: pointer; }
+.page button:disabled { opacity: 0.5; cursor: default; }
+.page button.secondary { background: #e3e3df; color: #1d1d1b; }
+.page button.link { background: none; color: #0b57d0; padding: 4px; }
+.chat { display: flex; flex-direction: column; height: 70vh; }
+.messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.bubble { max-width: 85%; padding: 8px 12px; border-radius: 12px; }
+.bubble p { margin: 0; white-space: pre-wrap; }
+.bubble.user { align-self: flex-end; background: #fff1e6; }
+.bubble.assistant { align-self: flex-start; background: #f1f1ee; }
+.tool { display: inline-block; font-size: 12px; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 999px; background: #e3e3df; }
+.tool.done { background: #dff3e4; }
+.tool.error { background: #fbdcd9; }
+.quick { display: flex; gap: 8px; padding: 8px 0; }
+.inputRow { display: flex; gap: 8px; }
+.inputRow input { flex: 1; }
+.cart h2 { margin: 0 0 8px; font-size: 18px; }
+.cart ul { list-style: none; padding: 0; margin: 0; }
+.cart li, .cart .total { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; }
+.cart .total { border-top: 1px solid #e3e3df; font-weight: 600; margin: 8px 0 0; }

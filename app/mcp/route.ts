@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
+import type { Row } from "../../lib/types";
 import { getUser } from "../../lib/auth";
 import { searchRestaurants } from "../../lib/search";
 import { getMenu, addToCart, viewCart } from "../../lib/cart";
@@ -11,13 +12,13 @@ const item = z.object({ id: z.string(), name: z.string(), price: z.number(), qua
 const cartShape = { items: z.array(item), total: z.number() };
 
 // turn a helper result into an MCP answer
-function reply(result: any) {
+function reply(result: Record<string, unknown>) {
   const text = JSON.stringify(result);
   if (result.error) return { isError: true, content: [{ type: "text" as const, text }] };
   return { structuredContent: result, content: [{ type: "text" as const, text }] };
 }
 
-function buildServer(user: Record<string, any>) {
+function buildServer(user: Row) {
   const server = new McpServer({ name: "twiggy", version: "1.0.0" });
 
   server.registerTool("search_restaurants", {
@@ -47,10 +48,16 @@ function buildServer(user: Record<string, any>) {
   }, async ({ restaurantId }) => reply(await getMenu(user, restaurantId)));
 
   server.registerTool("add_to_cart", {
-    description: "Add a quantity of a dish to the cart. Quantity 0 removes the dish.",
-    inputSchema: { dishId: z.string(), quantity: z.number().int().min(0).max(50) },
+    description:
+      "Add a quantity of a dish to the cart (it is added on top of what is already there). Set replace to true to set the exact quantity instead, for example to change 1 into 2. Quantity 0 removes the dish.",
+    inputSchema: {
+      dishId: z.string(),
+      quantity: z.number().int().min(0).max(50),
+      replace: z.boolean().optional(),
+    },
     outputSchema: cartShape,
-  }, async ({ dishId, quantity }) => reply(await addToCart(user, dishId, quantity)));
+  }, async ({ dishId, quantity, replace }) =>
+    reply(await addToCart(user, dishId, quantity, replace === true)));
 
   server.registerTool("view_cart", {
     description: "Show the cart and total in rupees.",
