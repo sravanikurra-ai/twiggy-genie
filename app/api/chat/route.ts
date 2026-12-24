@@ -26,8 +26,8 @@ export async function POST(request: Request) {
   log("MCP tools ready");
 
   const result = streamText({
-    // if the free AI server goes silent for 25 s, ask once more
-    model: withFirstReplyTimeout(google(process.env.GENIE_MODEL ?? "gemini-3.1-flash-lite"), 25_000, log),
+    // if the free AI server goes silent for 12 s, ask once more
+    model: withFirstReplyTimeout(google(process.env.GENIE_MODEL ?? "gemini-3.1-flash-lite"), 12_000, log),
     system: systemPrompt(user),
     messages: await convertToModelMessages(messages),
     tools,
