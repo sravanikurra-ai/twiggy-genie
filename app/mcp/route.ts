@@ -26,10 +26,12 @@ function buildServer(user: Row) {
     inputSchema: {
       cuisine: z.string().optional(), veg: z.boolean().optional(),
       maxPrice: z.number().optional(), minRating: z.number().optional(), maxEta: z.number().optional(),
+      query: z.string().optional().describe("Dish words, for example chicken biryani or dessert. Matching dishes are listed with their ids."),
     },
     outputSchema: {
       restaurants: z.array(z.object({
         id: z.string(), name: z.string(), cuisine: z.string(), rating: z.number(), eta: z.number(),
+        dishes: z.array(z.object({ id: z.string(), name: z.string(), price: z.number() })).optional(),
       })),
     },
   }, async (filters) => reply({ restaurants: await searchRestaurants(user, filters) }));

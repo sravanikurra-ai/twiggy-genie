@@ -19,7 +19,13 @@ function km(lat1: number, lng1: number, lat2: number, lng2: number) {
 export type Filters = {
   cuisine?: string; veg?: boolean; maxPrice?: number;
   minRating?: number; maxEta?: number;
+  query?: string; // words of a dish, like "chicken biryani" or "dessert"
 };
+
+// "chicken biryanis" -> ["chicken", "biryani"]: plural s is dropped
+function words(text: string) {
+  return text.toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
+}
 
 export async function searchRestaurants(user: Row, f: Filters) {
   const places = await sql`
@@ -32,6 +38,8 @@ export async function searchRestaurants(user: Row, f: Filters) {
   `;
   const [lat, lng] = user.lat != null ? [user.lat, user.lng] : CENTRES[user.city];
 
+  const wanted = words(f.query ?? "");
+
   const results = [];
   for (const p of places) {
     if (f.cuisine && p.cuisine.toLowerCase() !== f.cuisine.toLowerCase()) continue;
@@ -41,7 +49,9 @@ export async function searchRestaurants(user: Row, f: Filters) {
       d.restaurant_id === p.id &&
       isSafe(d, user) &&
       (!f.veg || d.veg_type === "veg") &&
-      (!f.maxPrice || d.price <= f.maxPrice)
+      (!f.maxPrice || d.price <= f.maxPrice) &&
+      // every word of the query must appear in the dish name or the restaurant's cuisine
+      wanted.every((w) => `${d.name} ${p.cuisine}`.toLowerCase().includes(w))
     );
     if (good.length === 0) continue;
 
@@ -50,7 +60,12 @@ export async function searchRestaurants(user: Row, f: Filters) {
     const eta = Math.round(prep + km(lat, lng, p.lat, p.lng) * 2.4);
     if (f.maxEta && eta > f.maxEta) continue;
 
-    results.push({ id: p.id, name: p.name, cuisine: p.cuisine, rating: p.rating, eta });
+    // when searching for a dish, show the best matches so the dish id can be used right away
+    const matches = wanted.length
+      ? [...good].sort((a, b) => a.price - b.price).slice(0, 3).map((d) => ({ id: d.id, name: d.name, price: d.price }))
+      : undefined;
+
+    results.push({ id: p.id, name: p.name, cuisine: p.cuisine, rating: p.rating, eta, dishes: matches });
   }
   return results.sort((a, b) => a.eta - b.eta);
 }

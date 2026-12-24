@@ -14,5 +14,6 @@ export async function GET(request: Request) {
     maxPrice: num("maxPrice"),
     minRating: num("minRating"),
     maxEta: num("maxEta"),
+    query: q.get("query") ?? undefined,
   }));
 }
