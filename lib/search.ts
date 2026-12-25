@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { isSafe } from "./guardrails";
+import { dishWords } from "./query-words";
 import type { Row } from "./types";
 
 const CENTRES: Record<string, number[]> = {
@@ -22,11 +23,6 @@ export type Filters = {
   query?: string; // words of a dish, like "chicken biryani" or "dessert"
 };
 
-// "chicken biryanis" -> ["chicken", "biryani"]: plural s is dropped
-function words(text: string) {
-  return text.toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
-}
-
 export async function searchRestaurants(user: Row, f: Filters) {
   const places = await sql`
     select id, name, cuisine, rating, lat, lng from restaurants
@@ -38,7 +34,7 @@ export async function searchRestaurants(user: Row, f: Filters) {
   `;
   const [lat, lng] = user.lat != null ? [user.lat, user.lng] : CENTRES[user.city];
 
-  const wanted = words(f.query ?? "");
+  const wanted = dishWords(f.query ?? "");
 
   const results = [];
   for (const p of places) {

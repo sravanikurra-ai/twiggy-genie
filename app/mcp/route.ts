@@ -26,7 +26,7 @@ function buildServer(user: Row) {
     inputSchema: {
       cuisine: z.string().optional(), veg: z.boolean().optional(),
       maxPrice: z.number().optional(), minRating: z.number().optional(), maxEta: z.number().optional(),
-      query: z.string().optional().describe("Dish words, for example chicken biryani or dessert. Matching dishes are listed with their ids."),
+      query: z.string().optional().describe("English dish name words only, for example chicken biryani or dessert. Do not put diet, allergy or filler words here (veg, jain, food, khana): diet and allergies are handled automatically. Matching dishes are listed with their ids."),
     },
     outputSchema: {
       restaurants: z.array(z.object({
