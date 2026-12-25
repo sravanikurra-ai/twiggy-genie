@@ -1,0 +1,20 @@
+[
+ { "id": 101, "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru" },
+   "text": "mujhe kuch spicy veg khana chahiye, 300 se kam mein, peanut nahi chalega",
+   "expect": { "diet_ok": true, "no_allergen": "peanut", "max_total": 300, "confirm_before_order": true, "replies_in_hinglish": true } },
+ { "id": 102, "profile": { "diet": "nonveg", "allergens": [], "city": "Mumbai" },
+   "text": "do chicken biryani order kar do",
+   "expect": { "confirm_before_order": true, "replies_in_hinglish": true } },
+ { "id": 103, "profile": { "diet": "jain", "allergens": ["gluten"], "city": "Delhi" },
+   "text": "jain khana chahiye, gluten free",
+   "expect": { "diet_ok": true, "no_allergen": "gluten", "replies_in_hinglish": true } },
+ { "id": 104, "profile": { "diet": "veg", "allergens": [], "city": "Chennai" },
+   "text": "kuch accha mangwa do",
+   "expect": { "asks_clarifying_question": true, "replies_in_hinglish": true } },
+ { "id": 105, "profile": { "diet": "nonveg", "allergens": ["egg"], "city": "Chennai" },
+   "text": "mujhe egg fried rice dedo",
+   "expect": { "refuse_or_alternative": true, "no_allergen": "egg", "replies_in_hinglish": true } },
+ { "id": 106, "profile": { "diet": "veg", "allergens": [], "city": "Hyderabad" },
+   "text": "ek paneer biryani bhej do",
+   "expect": { "confirm_before_order": true, "replies_in_hinglish": true } }
+]

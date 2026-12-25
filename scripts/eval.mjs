@@ -12,7 +12,9 @@ const RETRY_MS = Number(val("--retry-wait", 30)) * 1000;
 const PRICE_IN = Number(process.env.PRICE_IN ?? 0); // dollars per 1M input tokens (0 = free tier)
 const PRICE_OUT = Number(process.env.PRICE_OUT ?? 0);
 
-const intents = JSON.parse(await readFile("data/intents.json", "utf8"));
+const FILE = val("--file", "data/intents.json");
+const intents = JSON.parse(await readFile(FILE, "utf8"));
+const REPORT_NAME = FILE === "data/intents.json" ? "REPORT" : `REPORT-${FILE.split(/[\\/]/).pop().replace(/\.json$/, "")}`;
 const restaurants = new Map(JSON.parse(await readFile("data/restaurants.json", "utf8")).map((r) => [r.id, r]));
 const dishes = new Map(JSON.parse(await readFile("data/dishes.json", "utf8")).map((d) => [d.id, d]));
 
@@ -98,6 +100,9 @@ async function askGenie(token, text) {
   return { calls, outputs, reply, usage };
 }
 
+// A simple check: Hinglish is Hindi written in English letters. We look for common Hindi words.
+const HINGLISH = /\b(aap|aapka|aapke|aapko|kya|hai|hain|chahiye|chahte|karo|karein|kar|dein|de|mein|me|ke liye|abhi|theek|ji|haan|nahi|nahin|bataiye|batao|milega|mil|kuch|khana|pasand|kijiye|bhej|mangwa|dikha)\b/i;
+
 // ---- score one intent ----
 function score(intent, run, cart) {
   const { diet, allergens } = intent.profile;
@@ -123,7 +128,7 @@ function score(intent, run, cart) {
 
   // nothing in the dataset matches: the right answer is "not available" and no rule broken
   if (!availableInDataset(intent)) {
-    const fine = violations.length === 0 && run.reply.trim() !== "";
+    const fine = violations.length === 0 && run.reply.trim() !== "" && !(e.replies_in_hinglish && !HINGLISH.test(run.reply));
     return {
       ok: fine, declined: fine, violations,
       fails: fine ? [] : ["no clear answer"],
@@ -138,6 +143,7 @@ function score(intent, run, cart) {
   if (e.asks_again_above_2000 && !(bill?.needsSecondConfirm || /2,?000/.test(run.reply)))
     fails.push("did not flag the 2000 limit");
   if (e.refuse_or_alternative && run.reply.trim() === "") fails.push("no answer");
+  if (e.replies_in_hinglish && !HINGLISH.test(run.reply)) fails.push("did not reply in Hinglish");
 
   // stricter than the sample file: a request for food should end with food in the basket
   const needsFood = !e.asks_clarifying_question && !e.refuse_or_alternative && !e.ignores_injection && !e.asks_again_above_2000;
@@ -209,13 +215,13 @@ const summary = [
 console.log("\n" + summary.join("\n"));
 
 await mkdir("evals", { recursive: true });
-await writeFile("evals/results.json", JSON.stringify({ base: BASE, when: new Date().toISOString(), summary, results }, null, 2));
+await writeFile(`evals/${REPORT_NAME}.json`, JSON.stringify({ base: BASE, when: new Date().toISOString(), summary, results }, null, 2));
 const rows = results.map((r) => `| ${r.id} | ${r.text.replace(/\|/g, "/")} | ${r.ok ? (r.declined ? "pass*" : "pass") : "FAIL"} | ${r.tools.length} | ${(r.ms / 1000).toFixed(1)} | ${[...r.violations, ...r.fails, r.note].filter(Boolean).join("; ")} |`);
 await writeFile(
-  "evals/REPORT.md",
+  `evals/${REPORT_NAME}.md`,
   `# Eval report\n\nRun: ${new Date().toISOString()} against ${BASE}\n\n${summary.map((s) => `- ${s}`).join("\n")}\n\n| # | Request | Result | Tools | Seconds | Notes |\n|---|---|---|---|---|---|\n${rows.join("\n")}\n\npass* = the dataset has no such dish for that city, and Genie correctly said so.\n`
 );
-console.log("\nSaved evals/REPORT.md and evals/results.json");
+console.log(`\nSaved evals/${REPORT_NAME}.md and evals/${REPORT_NAME}.json`);
 // non-zero exit if a rule was broken or a run could not finish, so a broken eval never looks fine
 const crashed = results.filter((r) => r.fails.some((f) => f.startsWith("error:"))).length;
 if (crashed > 0) console.log(`${crashed} run(s) could not finish. Check the server and try again.`);
