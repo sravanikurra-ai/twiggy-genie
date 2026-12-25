@@ -2,6 +2,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolOrDynamicToolName, isToolUIPart, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
+import FormattedText from "./FormattedText";
 
 // true when Genie has just shown a bill and is waiting for yes or no
 function waitingForYes(messages: UIMessage[]) {
@@ -51,7 +52,7 @@ export default function ChatPanel({ token, onDone }: { token: string; onDone: ()
         {messages.map((message) => (
           <div key={message.id} className={`bubble ${message.role}`}>
             {message.parts.map((part, i) => {
-              if (part.type === "text") return <p key={i}>{part.text}</p>;
+              if (part.type === "text") return <p key={i}><FormattedText text={part.text} /></p>;
               if (isToolUIPart(part)) {
                 const label =
                   part.state === "output-available" ? "done" : part.state === "output-error" ? "error" : "working";
