@@ -2,16 +2,28 @@ import { wrapLanguageModel } from "ai";
 
 type Model = Parameters<typeof wrapLanguageModel>[0]["model"];
 
+// The model ended its turn without saying anything.
+class EmptyReply extends Error {}
+
 // Waits until the model sends its first real output. "stream-start" and
 // "response-metadata" are only greetings, so they do not count.
 async function waitForFirstContent<P extends { type: string }>(stream: ReadableStream<P>) {
   const reader = stream.getReader();
   const early: P[] = [];
+  let gotContent = false;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     early.push(value);
-    if (value.type !== "stream-start" && value.type !== "response-metadata") break;
+    if (value.type === "finish") break; // finished with nothing before it
+    if (value.type !== "stream-start" && value.type !== "response-metadata") {
+      gotContent = true;
+      break;
+    }
+  }
+  if (!gotContent) {
+    await reader.cancel().catch(() => {});
+    throw new EmptyReply();
   }
   // give back an identical stream: what we already read, then the rest
   return new ReadableStream<P>({
@@ -27,8 +39,8 @@ async function waitForFirstContent<P extends { type: string }>(stream: ReadableS
   });
 }
 
-// Free AI servers sometimes go silent. If the model says nothing for `ms`,
-// we stop waiting and ask once more. Other errors are passed on unchanged.
+// Free AI servers sometimes go silent, or end a turn with an empty answer.
+// In both cases we ask once more. Other errors are passed on unchanged.
 export function withFirstReplyTimeout(model: Model, ms: number, log?: (message: string) => void) {
   return wrapLanguageModel({
     model,
@@ -47,9 +59,11 @@ export function withFirstReplyTimeout(model: Model, ms: number, log?: (message: 
           } catch (error) {
             clearTimeout(timer);
             const silent = stop.signal.aborted && !params.abortSignal?.aborted;
-            if (!silent) throw error;
-            log?.(`model silent for ${ms / 1000} s (try ${attempt}/2)`);
-            if (attempt >= 2) throw new Error(`The model did not answer within ${ms / 1000} s`);
+            const empty = error instanceof EmptyReply;
+            if (!silent && !empty) throw error;
+            log?.(silent ? `model silent for ${ms / 1000} s (try ${attempt}/2)` : `model gave an empty answer (try ${attempt}/2)`);
+            if (attempt >= 2)
+              throw new Error(silent ? `The model did not answer within ${ms / 1000} s` : "The model gave an empty answer");
           }
         }
       },
