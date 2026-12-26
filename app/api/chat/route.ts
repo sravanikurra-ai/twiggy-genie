@@ -1,7 +1,8 @@
 import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
 import { google } from "@ai-sdk/google";
 import { getUser } from "../../../lib/auth";
-import { openTools, systemPrompt } from "../../../lib/genie";
+import { openTools, systemPrompt, userTexts } from "../../../lib/genie";
+import { replyLanguage } from "../../../lib/language";
 import { withFirstReplyTimeout } from "../../../lib/resilient-model";
 
 export const maxDuration = 60;
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   const result = streamText({
     // if the free AI server goes silent for 12 s, ask once more
     model: withFirstReplyTimeout(google(process.env.GENIE_MODEL ?? "gemini-3.1-flash-lite"), 12_000, log),
-    system: systemPrompt(user),
+    system: systemPrompt(user, replyLanguage(userTexts(messages))),
     messages: await convertToModelMessages(messages),
     tools,
     stopWhen: stepCountIs(8),
