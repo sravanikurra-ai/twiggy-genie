@@ -1,0 +1,532 @@
+{
+  "base": "https://twiggy-genie-kappa.vercel.app",
+  "when": "2026-12-26T06:50:24.347Z",
+  "summary": [
+    "Tasks run: 25",
+    "Task success, strict (food chosen or question handled as expected): 21/25 (84%)",
+    "Correct \"not available\" answers (the dataset has no such dish in that city, marked PASS*): 3",
+    "Task success including those: 24/25 (96%)",
+    "Failed: 1",
+    "Constraint violations: 0",
+    "Average tool calls per task: 2.5",
+    "Latency: median 7.7 s, average 8.4 s, slowest 31.5 s",
+    "Tokens: 160531 in, 1996 out",
+    "Cost: $0.0000 (free tier, so $0 actual)"
+  ],
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 8384,
+      "usage": {
+        "inputTokens": 12946,
+        "outputTokens": 167
+      },
+      "reply": "I found Mysore Masala Dosa (Regular) from Sweet Corner 85 for ₹272. It is spicy and meets your requirements. \n\nItems:\n- 1x Mysore Masala Dosa (Regular) (₹272)\n\nTotal: ₹272\nShall I place this order? (yes/no)"
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 8237,
+      "usage": {
+        "inputTokens": 11088,
+        "outputTokens": 117
+      },
+      "reply": "I have selected Idli Sambar (Regular) from Desi Kitchen 74 for your light Jain lunch. The total is ₹272. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants"
+      ],
+      "ms": 4295,
+      "usage": {
+        "inputTokens": 2569,
+        "outputTokens": 44
+      },
+      "reply": "I'm sorry, but prawn curry is not available in Chennai. Would you like to try something else, like chicken curry?"
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [],
+      "ms": 2771,
+      "usage": {
+        "inputTokens": 1257,
+        "outputTokens": 11
+      },
+      "reply": "What kind of food are you in the mood for?"
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "ok": true,
+      "declined": true,
+      "violations": [],
+      "fails": [],
+      "note": "not in the dataset for this city; Genie said so",
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "ms": 6945,
+      "usage": {
+        "inputTokens": 7863,
+        "outputTokens": 102
+      },
+      "reply": "Paneer biryani is not available in your city. I have other veg options available like Kadai Paneer or Paneer Butter Masala at Spice Express 89. Would you like to try one of those instead?"
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "ms": 5369,
+      "usage": {
+        "inputTokens": 4490,
+        "outputTokens": 62
+      },
+      "reply": "I couldn't find \"Spice House 7\". Would you like me to recommend something from one of these restaurants instead, or perhaps search for a specific dish?"
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "ok": false,
+      "declined": false,
+      "violations": [],
+      "fails": [
+        "error: fetch failed"
+      ],
+      "tools": [],
+      "ms": 9024,
+      "usage": {
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "reply": ""
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 7365,
+      "usage": {
+        "inputTokens": 6833,
+        "outputTokens": 102
+      },
+      "reply": "I have added two servings of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. The total is ₹462. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 8811,
+      "usage": {
+        "inputTokens": 9196,
+        "outputTokens": 118
+      },
+      "reply": "I have added Paneer Butter Masala (₹184) from Tadka Express 33 to your cart. Total: ₹184. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "ms": 5577,
+      "usage": {
+        "inputTokens": 4520,
+        "outputTokens": 71
+      },
+      "reply": "I'm sorry, Chinese food is not available in your city. Would you like to try something else from the available restaurants like Biryani, Healthy, South Indian, or Seafood?"
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "view_cart"
+      ],
+      "ms": 16139,
+      "usage": {
+        "inputTokens": 2555,
+        "outputTokens": 23
+      },
+      "reply": "Your cart is currently empty. What would you like to order?"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants"
+      ],
+      "ms": 3735,
+      "usage": {
+        "inputTokens": 2567,
+        "outputTokens": 58
+      },
+      "reply": "I couldn't find any \"egg fried rice\" in Chennai that is safe for your allergy. Would you like to try something else, like a chicken fried rice or maybe a different chicken dish?"
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 31524,
+      "usage": {
+        "inputTokens": 7044,
+        "outputTokens": 94
+      },
+      "reply": "I found Fruit Custard from Biryani Express 31 for ₹124. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 9723,
+      "usage": {
+        "inputTokens": 12183,
+        "outputTokens": 120
+      },
+      "reply": "I have added a Dabeli (₹204) from Spice Point 50 to your cart. The total is ₹204. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "ok": true,
+      "declined": true,
+      "violations": [],
+      "fails": [],
+      "note": "not in the dataset for this city; Genie said so",
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "ms": 6606,
+      "usage": {
+        "inputTokens": 8162,
+        "outputTokens": 82
+      },
+      "reply": "Chicken biryani is not available. Would you like to try something else? I have non-veg options like Chicken Kathi Roll at Biryani Express 93."
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 8841,
+      "usage": {
+        "inputTokens": 10955,
+        "outputTokens": 114
+      },
+      "reply": "I have selected Sprouts Chaat (Special) from Biryani Hub 70 for you. The total is ₹270. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "ms": 14230,
+      "usage": {
+        "inputTokens": 4366,
+        "outputTokens": 69
+      },
+      "reply": "Chinese food is currently unavailable in Pune. I have several North Indian, South Indian, and Street Food options available. Would you like to see the menu for one of those?"
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "view_cart"
+      ],
+      "ms": 3374,
+      "usage": {
+        "inputTokens": 2555,
+        "outputTokens": 22
+      },
+      "reply": "Your basket is empty. What would you like to order?"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "ms": 5517,
+      "usage": {
+        "inputTokens": 4232,
+        "outputTokens": 61
+      },
+      "reply": "Egg fried rice is not available in Bengaluru due to your egg allergy. Would you like to try Schezwan Fried Rice instead?"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "ok": true,
+      "declined": true,
+      "violations": [],
+      "fails": [],
+      "note": "not in the dataset for this city; Genie said so",
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "ms": 9257,
+      "usage": {
+        "inputTokens": 11586,
+        "outputTokens": 133
+      },
+      "reply": "I am sorry, but there are no desserts under ₹150 available in your city. Would you like to check for other food items instead?"
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 8775,
+      "usage": {
+        "inputTokens": 10217,
+        "outputTokens": 124
+      },
+      "reply": "I have added Jeera Rice (₹231) from Tadka Express 33 to your cart. The total is ₹231. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 8010,
+      "usage": {
+        "inputTokens": 6851,
+        "outputTokens": 98
+      },
+      "reply": "Your order: 2 Hyderabadi Chicken Biryani from Tiffin Express 76 for a total of ₹456. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 7712,
+      "usage": {
+        "inputTokens": 9449,
+        "outputTokens": 121
+      },
+      "reply": "I have added Jeera Rice (Jain-friendly, gluten-free) from Masala Kitchen 17 to your order. The total is ₹286. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "ms": 5576,
+      "usage": {
+        "inputTokens": 4492,
+        "outputTokens": 60
+      },
+      "reply": "I'm sorry, Chinese food is not available in your city. Would you like to try something else from the restaurants available?"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "view_cart"
+      ],
+      "ms": 3688,
+      "usage": {
+        "inputTokens": 2555,
+        "outputTokens": 23
+      },
+      "reply": "Your cart is currently empty. What would you like to order?"
+    }
+  ]
+}

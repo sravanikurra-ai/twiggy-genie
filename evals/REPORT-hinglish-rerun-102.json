@@ -1,0 +1,39 @@
+{
+  "base": "https://twiggy-genie-kappa.vercel.app",
+  "when": "2026-12-26T07:05:36.493Z",
+  "summary": [
+    "Tasks run: 1",
+    "Task success, strict (food chosen or question handled as expected): 1/1 (100%)",
+    "Correct \"not available\" answers (the dataset has no such dish in that city, marked PASS*): 0",
+    "Task success including those: 1/1 (100%)",
+    "Failed: 0",
+    "Constraint violations: 0",
+    "Average tool calls per task: 3.0",
+    "Latency: median 19.8 s, average 19.8 s, slowest 19.8 s",
+    "Tokens: 6844 in, 100 out",
+    "Cost: $0.0000 (free tier, so $0 actual)"
+  ],
+  "results": [
+    {
+      "id": 102,
+      "text": "do chicken biryani order kar do",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 19763,
+      "usage": {
+        "inputTokens": 6844,
+        "outputTokens": 100
+      },
+      "reply": "Aapke liye 2 Hyderabadi Chicken Biryani (Special) add kar di hain. Bill total ₹368 hai. Kya main order place karoon? (yes/no)"
+    }
+  ]
+}

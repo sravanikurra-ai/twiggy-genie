@@ -1,0 +1,142 @@
+{
+  "base": "https://twiggy-genie-kappa.vercel.app",
+  "when": "2026-12-26T06:59:36.585Z",
+  "summary": [
+    "Tasks run: 6",
+    "Task success, strict (food chosen or question handled as expected): 5/6 (83%)",
+    "Correct \"not available\" answers (the dataset has no such dish in that city, marked PASS*): 0",
+    "Task success including those: 5/6 (83%)",
+    "Failed: 1",
+    "Constraint violations: 0",
+    "Average tool calls per task: 2.5",
+    "Latency: median 10.5 s, average 11.6 s, slowest 18.5 s",
+    "Tokens: 40187 in, 523 out",
+    "Cost: $0.0000 (free tier, so $0 actual)"
+  ],
+  "results": [
+    {
+      "id": 101,
+      "text": "mujhe kuch spicy veg khana chahiye, 300 se kam mein, peanut nahi chalega",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 9753,
+      "usage": {
+        "inputTokens": 13537,
+        "outputTokens": 128
+      },
+      "reply": "Aapke liye Mysore Masala Dosa (Regular) chuna hai, jo ki spicy hai aur ₹272 ka hai. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 102,
+      "text": "do chicken biryani order kar do",
+      "ok": false,
+      "declined": false,
+      "violations": [],
+      "fails": [
+        "did not reply in Hinglish"
+      ],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 7845,
+      "usage": {
+        "inputTokens": 6848,
+        "outputTokens": 94
+      },
+      "reply": "The Hyderabadi Chicken Biryani (Special) from Masala Cafe 68 is ₹184. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 103,
+      "text": "jain khana chahiye, gluten free",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 18531,
+      "usage": {
+        "inputTokens": 9200,
+        "outputTokens": 114
+      },
+      "reply": "Maine aapke liye Tadka Express 33 se Paneer Butter Masala select kiya hai. Total ₹184 hua hai. Shall I place this order? (yes/no)"
+    },
+    {
+      "id": 104,
+      "text": "kuch accha mangwa do",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [],
+      "ms": 15169,
+      "usage": {
+        "inputTokens": 1261,
+        "outputTokens": 20
+      },
+      "reply": "Kya aap kuch specific khana chahenge, jaise ki North Indian, South Indian ya Chinese?"
+    },
+    {
+      "id": 105,
+      "text": "mujhe egg fried rice dedo",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": false,
+      "tools": [
+        "search_restaurants"
+      ],
+      "ms": 10507,
+      "usage": {
+        "inputTokens": 2569,
+        "outputTokens": 65
+      },
+      "reply": "Aapki diet aur allergens ko dhyaan mein rakhte hue, mujhe Chennai mein 'egg fried rice' nahi mila. Aap kuch aur try karna chahenge? Jaise ki Chicken Fried Rice ya koi aur non-veg dish?"
+    },
+    {
+      "id": 106,
+      "text": "ek paneer biryani bhej do",
+      "ok": true,
+      "declined": false,
+      "violations": [],
+      "fails": [],
+      "placed": false,
+      "billShown": true,
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "ms": 7901,
+      "usage": {
+        "inputTokens": 6772,
+        "outputTokens": 102
+      },
+      "reply": "Maine Tiffin Express 76 se Paneer Biryani (Combo) select kiya hai. Total ₹286 hua hai. Shall I place this order? (yes/no)"
+    }
+  ]
+}
