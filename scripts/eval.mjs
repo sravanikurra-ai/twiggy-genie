@@ -1,5 +1,5 @@
 // Eval: runs sample intents against Genie end to end and reports honest numbers.
-// Usage: node scripts/eval.mjs [--base URL] [--all] [--ids 1,5,9] [--pause 8]
+// Usage: node scripts/eval.mjs [--base URL] [--all] [--ids 1,5,9] [--pause 8] [--file FILE] [--out NAME]
 //   default: the first 25 intents, against http://localhost:3000
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
@@ -14,7 +14,9 @@ const PRICE_OUT = Number(process.env.PRICE_OUT ?? 0);
 
 const FILE = val("--file", "data/intents.json");
 const intents = JSON.parse(await readFile(FILE, "utf8"));
-const REPORT_NAME = FILE === "data/intents.json" ? "REPORT" : `REPORT-${FILE.split(/[\\/]/).pop().replace(/\.json$/, "")}`;
+const DEFAULT_REPORT_NAME = FILE === "data/intents.json" ? "REPORT" : `REPORT-${FILE.split(/[\\/]/).pop().replace(/\.json$/, "")}`;
+// --out NAME saves the report as REPORT-NAME, so a re-run does not overwrite the main report
+const REPORT_NAME = val("--out", "") ? `REPORT-${val("--out", "")}` : DEFAULT_REPORT_NAME;
 const restaurants = new Map(JSON.parse(await readFile("data/restaurants.json", "utf8")).map((r) => [r.id, r]));
 const dishes = new Map(JSON.parse(await readFile("data/dishes.json", "utf8")).map((d) => [d.id, d]));
 

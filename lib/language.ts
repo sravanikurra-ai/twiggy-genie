@@ -1,10 +1,14 @@
 export type Language = "english" | "hinglish";
 
-// Hindi words written in English letters. Words that are also English ("me", "do", "kar") are left out on purpose.
+// Hindi words written in English letters. Words that are also English ("me", "do", "main", "teen") are left out on purpose.
 const HINGLISH_WORDS = new Set([
   "aap", "aapka", "aapke", "aapko", "kya", "hai", "hain", "chahiye", "chahte", "karo", "karein",
   "dedo", "nahi", "nahin", "mujhe", "kuch", "khana", "khane", "mangwa", "bhej", "haan", "accha",
   "achha", "theek", "bataiye", "batao", "milega", "dikhao", "bhi", "abhi", "wala", "wali", "bilkul",
+  // more everyday words, still none of them English
+  "kar", "karna", "kijiye", "dijiye", "dena", "lena", "bhejo", "mangao", "mangwao", "mein", "ke", "ka", "ki",
+  "ek", "yeh", "koi", "sab", "kitna", "kitne", "kaise", "kab", "kahan", "kyun", "thoda", "zyada", "jyada",
+  "yahan", "wahan", "liye", "lekin", "aur",
 ]);
 
 const words = (text: string) => text.toLowerCase().split(/[^a-z]+/).filter(Boolean);

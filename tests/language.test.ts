@@ -14,6 +14,18 @@ test("Hinglish gets Hinglish", () => {
   }
 });
 
+test("Hinglish with everyday verbs and small words is recognised", () => {
+  for (const text of ["do chicken biryani order kar do", "biryani ka menu dikhao", "ek paneer biryani bhej do", "kitna time lagega"]) {
+    assert.equal(replyLanguage([text]), "hinglish", text);
+  }
+});
+
+test("English sentences that look a little like Hinglish stay English", () => {
+  for (const text of ["do you have chicken biryani", "I want the main course for two", "show me teen friendly food", "can you make it two"]) {
+    assert.equal(replyLanguage([text]), "english", text);
+  }
+});
+
 test("a short reply keeps the language of the message before it", () => {
   assert.equal(replyLanguage(["mujhe biryani chahiye", "yes"]), "hinglish");
   assert.equal(replyLanguage(["show me biryani", "yes"]), "english");
