@@ -17,6 +17,18 @@ function waitingForYes(messages: UIMessage[]) {
   );
 }
 
+// friendly names for the tool chips; the exact tool name is shown next to them
+const TOOL_LABELS: Record<string, string> = {
+  search_restaurants: "Searching restaurants",
+  get_menu: "Reading the menu",
+  add_to_cart: "Updating the basket",
+  view_cart: "Checking the basket",
+  preview_order: "Preparing the bill",
+  place_order: "Placing the order",
+  track_order: "Checking the order",
+  cancel_order: "Cancelling the order",
+};
+
 export default function ChatPanel({ token, onDone }: { token: string; onDone: () => void }) {
   // the chat sends our ticket with every message
   const transport = useMemo(
@@ -54,11 +66,21 @@ export default function ChatPanel({ token, onDone }: { token: string; onDone: ()
             {message.parts.map((part, i) => {
               if (part.type === "text") return <p key={i}><FormattedText text={part.text} /></p>;
               if (isToolUIPart(part)) {
-                const label =
-                  part.state === "output-available" ? "done" : part.state === "output-error" ? "error" : "working";
+                // a tool can finish and still say "no" (for example a blocked allergen)
+                const refused =
+                  part.state === "output-available" && (part.output as { isError?: boolean } | undefined)?.isError === true;
+                const label = refused
+                  ? "blocked"
+                  : part.state === "output-available"
+                    ? "done"
+                    : part.state === "output-error"
+                      ? "error"
+                      : "working";
+                const name = getToolOrDynamicToolName(part);
                 return (
-                  <span key={i} className={`tool ${label}`}>
-                    🔧 {getToolOrDynamicToolName(part)} · {label}
+                  <span key={i} className={`tool ${label}`} title={name}>
+                    🔧 {TOOL_LABELS[name] ?? name} · {label}
+                    <span className="toolname">{name}</span>
                   </span>
                 );
               }

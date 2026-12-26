@@ -24,7 +24,7 @@
 .bubble.assistant { align-self: flex-start; background: #f1f1ee; }
 .tool { display: inline-block; font-size: 12px; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 999px; background: #e3e3df; }
 .tool.done { background: #dff3e4; }
-.tool.error { background: #fbdcd9; }
+.tool.error, .tool.blocked { background: #fbdcd9; }
 .quick { display: flex; gap: 8px; padding: 8px 0; }
 .inputRow { display: flex; gap: 8px; }
 .inputRow input { flex: 1; }
@@ -32,3 +32,4 @@
 .cart ul { list-style: none; padding: 0; margin: 0; }
 .cart li, .cart .total { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; }
 .cart .total { border-top: 1px solid #e3e3df; font-weight: 600; margin: 8px 0 0; }
+.tool .toolname { margin-left: 6px; font-family: ui-monospace, monospace; font-size: 11px; opacity: 0.6; }
