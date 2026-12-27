@@ -3,6 +3,8 @@ import { google } from "@ai-sdk/google";
 import { getUser } from "../../../lib/auth";
 import { openTools, systemPrompt, userTexts } from "../../../lib/genie";
 import { replyLanguage } from "../../../lib/language";
+import { recentOrders } from "../../../lib/orders";
+import { describePastOrders } from "../../../lib/past-orders";
 import { withFirstReplyTimeout } from "../../../lib/resilient-model";
 
 export const maxDuration = 60;
@@ -26,10 +28,13 @@ export async function POST(request: Request) {
   const { client, tools } = await openTools(new URL(request.url).origin, token, messages);
   log("MCP tools ready");
 
+  // remember the user's last orders, so "my usual" works. If this fails, Genie still works.
+  const pastOrders = describePastOrders(await recentOrders(user).catch(() => []));
+
   const result = streamText({
     // if the free AI server goes silent for 12 s, ask once more
     model: withFirstReplyTimeout(google(process.env.GENIE_MODEL ?? "gemini-3.1-flash-lite"), 12_000, log),
-    system: systemPrompt(user, replyLanguage(userTexts(messages))),
+    system: systemPrompt(user, replyLanguage(userTexts(messages)), pastOrders),
     messages: await convertToModelMessages(messages),
     tools,
     stopWhen: stepCountIs(8),

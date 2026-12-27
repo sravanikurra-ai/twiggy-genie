@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { sql } from "./db";
 import { viewCart } from "./cart";
 import { isSafe } from "./guardrails";
+import type { PastOrder } from "./past-orders";
 import type { Row } from "./types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -104,4 +105,21 @@ export async function cancelOrder(user: Row, id: string) {
     returning id
   `;
   return o ? { orderId: o.id, status: "CANCELLED" } : { error: "Cannot cancel this order" };
+}
+
+// The user's latest finished orders (not cancelled), newest first. Used for "my usual".
+export async function recentOrders(user: Row, limit = 3): Promise<PastOrder[]> {
+  const rows = await sql`
+    select o.placed_at, o.restaurant_id, r.name as restaurant_name, o.total, o.items
+    from orders o join restaurants r on r.id = o.restaurant_id
+    where o.user_id = ${user.id} and o.cancelled_at is null
+    order by o.placed_at desc limit ${limit}
+  `;
+  return rows.map((row) => ({
+    placedAt: new Date(row.placed_at).toISOString(),
+    restaurantId: row.restaurant_id,
+    restaurantName: row.restaurant_name,
+    total: row.total,
+    items: row.items,
+  }));
 }
