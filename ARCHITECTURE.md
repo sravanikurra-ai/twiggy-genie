@@ -42,6 +42,9 @@ Why this shape:
 | `lib/guardrails.ts` | `isSafe(dish, user)`: the one place that decides if a dish is allowed. |
 | `lib/search.ts`, `cart.ts`, `orders.ts` | Search with filters and ETA, basket, order lifecycle. |
 | `lib/genie.ts` | Genie's rules, MCP connection and the yes-gate. |
+| `lib/language.ts` | Decides from the user's latest message whether Genie answers in English or Hinglish. |
+| `lib/query-words.ts` | Cleans the words of a dish search (drops diet and filler words, plurals). |
+| `lib/past-orders.ts` | Turns the user's last orders into text for Genie, for "my usual". |
 | `lib/resilient-model.ts` | Retries once if the AI server stays silent. |
 | `lib/password.ts`, `session.ts`, `auth.ts` | Password hashing, token creation, token lookup. |
 | `components/*`, `app/page.tsx` | The web screen: log-in, chat with visible tool calls, live basket. |
@@ -168,24 +171,26 @@ Other rules in code, not in the prompt:
 
 - Built with the Vercel AI SDK and Gemini (free tier). The model name is the `GENIE_MODEL` setting.
 - Genie opens an MCP connection to our own `/mcp` using the user's token, then gives the model those 8 tools.
-- The system prompt contains the user's profile and a short rulebook: ask one question if the request is vague, act if it is specific, always show a bill before ordering.
+- The system prompt contains the user's profile and a short rulebook: ask one question if the request is vague, act if it is specific, always show a bill before ordering, and never claim an action (placed, changed, cancelled) that no tool call performed.
+- **Reply language is chosen in code (`lib/language.ts`).** The server looks at the user's latest message and tells the model to answer in English or in Hinglish. The model does not decide this itself. The choice uses a list of common Hinglish words, so unusual phrasing falls back to English.
+- **Past orders.** The server reads the user's last 3 orders (not cancelled) and puts them in Genie's instructions with the dish ids. "My usual" is then re-added through `add_to_cart`, so the safety checks still apply. If reading orders fails, Genie works without them.
 - **The yes-gate (`lib/genie.ts`).** `place_order` is wrapped in code. It runs only if:
   1. the id matches the **newest** bill shown in this chat, and
   2. the user's reply after that bill is a plain "yes" (not "yes but make it two"), or two plain yes answers when the total is above ₹2,000.
 
   A new bill resets the count. The model cannot get around this, because it is code and not an instruction.
-- **Silent model protection (`lib/resilient-model.ts`).** If the model sends nothing for 12 seconds, we cancel and ask once more. Other errors are passed on unchanged.
-- The screen shows each tool call as a small chip, and the basket reloads after every answer.
+- **Silent or empty model protection (`lib/resilient-model.ts`).** If the model sends nothing for 12 seconds, or ends its turn with an empty answer, we ask once more. Other errors are passed on unchanged.
+- The screen shows each tool call as a small chip (a friendly label plus the exact tool name; refused calls show as "blocked"), and the basket reloads after every answer.
 
 ## 8. Testing and evals
 
 | What | How |
 |---|---|
-| Rules | 19 unit tests (`npm test`): diet and allergen rules, the yes-gate, profile checks, password hashing. Checked by temporarily breaking the allergen rule and the yes check: the matching tests failed. |
+| Rules | 41 unit tests (`npm test`): diet and allergen rules, the yes-gate, profile checks, password hashing, the dish-search word filter, the reply-language choice, the past-order text, and the retry on a silent or empty model. Checked by temporarily breaking the allergen rule and the yes check: the matching tests failed. |
 | Behaviour | `npm run eval` runs the sample requests end to end against the running app. It checks baskets with its own safety rules, read from the dataset, not with the server's. Results are in `evals/REPORT.md`. |
 | Real client | The MCP server was tested live in MCP Inspector (list tools, add, preview, place, place again). |
 
-The eval separates "failed" from "the dataset has no such dish in that city" (marked `pass*`), and it reports both numbers.
+The eval separates "failed" from "the dataset has no such dish in that city" (marked `pass*`), and it reports both numbers. It also runs a Hinglish request set (`data/hinglish-intents.json`) and fails an English request that gets a Hinglish reply.
 
 ## 9. Trade-offs and limits
 
@@ -199,6 +204,8 @@ The eval separates "failed" from "the dataset has no such dish in that city" (ma
 | Delivery time uses the city centre | Profiles only have a city | Not exact. Distance is real, but from the centre of the city |
 | "Open" means `is_open` | Simple | Opening hours are not checked |
 | Free Gemini tier | No cost | About 500 requests a day, and sometimes slow, so we retry once |
+| Reply language from a word list | Simple, fast and decided in code, not by the model | Unusual Hinglish phrasing may get an English reply |
+| Past orders put in the prompt | No new tool or table, and the safety checks still apply | Only the last 3 orders are remembered, and chat history itself is not saved |
 | Public `/api/eval/token` | The contest tests need it | Anyone can create test users. It has no rate limit yet. |
 
 If I had more time:
@@ -206,7 +213,7 @@ If I had more time:
 - Rate limit sign-up and the token endpoint.
 - Check opening hours.
 - Let users set a map position for accurate delivery times.
-- Push live order status into the chat (SSE).
+- Push live order status into the chat (SSE). Today `track_order` works when asked.
 
 ## 10. Deployment
 

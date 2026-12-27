@@ -10,6 +10,7 @@ Order food from any MCP-capable AI assistant, or from Genie, Twiggy's own chat. 
 - A Twiggy **commerce backend**: restaurants, menus, baskets, orders, and an order-status simulator.
 - A remote **MCP server** at `/mcp` (Streamable HTTP, bearer token per user) with 8 tools.
 - **Genie**, a web chat that orders through the same MCP tools, shows each tool call, and keeps a live basket. It understands English and Hinglish and answers in the language of your latest message.
+- Genie remembers your last 3 orders, so "my usual" or "same as last time" works.
 - Safety rules are **in code**: allergens, diet, closed restaurants, the confirmation step and the ₹2,000 limit.
 
 ## Stack
@@ -59,7 +60,7 @@ This returns `{"token":"..."}`. Use it as the bearer token for `/mcp`.
 | M5 Guardrails in code | Done |
 | M6 Evals | Done, see below |
 | G1 Streaming replies with tool-call trace | Done |
-| G2 Preference memory from past orders | Not done |
+| G2 Preference memory from past orders | Done. "my usual" or "same as last time" re-adds the newest past order (safety checks still apply) |
 | G3 Live order tracking in chat | Not done (`track_order` works; no push) |
 | Bonus: Hinglish ordering | Done. The reply language follows the user's latest message. Results: `evals/REPORT-hinglish-intents.md` and `evals/REPORT-hinglish-rerun-102.md` |
 
@@ -118,7 +119,7 @@ Run on the live site, 26 Dec 2026 (first 25 sample requests):
 
 ## Tests
 
-`npm test` runs 36 unit tests: diet and allergen rules, the yes-gate (including "yes but make it two" and the ₹2,000 double confirmation), profile checks, password hashing, the dish-search word filter, the reply-language choice, and the retry when the model is silent or gives an empty answer.
+`npm test` runs 41 unit tests: diet and allergen rules, the yes-gate (including "yes but make it two" and the ₹2,000 double confirmation), profile checks, password hashing, the dish-search word filter, the reply-language choice, the past-order text, and the retry when the model is silent or gives an empty answer.
 
 ## Known limits
 
@@ -126,7 +127,7 @@ Run on the live site, 26 Dec 2026 (first 25 sample requests):
 - Delivery time uses the city centre, because profiles only hold a city.
 - The free AI tier allows about 500 requests a day and can be slow.
 - `/api/eval/token` is public (the contest tests need it) and has no rate limit.
-- No live order push, no preference memory.
+- No live order push (`track_order` works when asked).
 - The reply language is chosen from a list of common Hinglish words, so unusual phrasing may get an English reply.
 - Chat history is not saved after a page reload. The basket and orders are.
 
@@ -137,4 +138,4 @@ Run on the live site, 26 Dec 2026 (first 25 sample requests):
 | 21 Dec | Claude | Schema, seed script, token API, search, safety guard | Ran each step and tested it myself |
 | 22–23 Dec | Claude | Cart, order flow, MCP server, sign-up/log-in/profile, Genie agent and chat screen | Tested in MCP Inspector and in the browser; fixed a build error from the build log; chose the model from my own AI Studio limits table |
 | 23–24 Dec | Claude | Evals, dish search, tests, timeouts, docs | Read the eval failures myself; found that some "failures" were missing data; compared before and after times |
-| 25–26 Dec | Claude | Hinglish replies, reply-language choice, chat formatting and tool labels, final evals on the live site | Tested in the browser and read the screenshots myself; found the English-to-Hinglish and "cancelled" bugs; re-ran the failed requests and kept all reports |
+| 25–27 Dec | Claude | Hinglish replies, reply-language choice, chat formatting and tool labels, past-order memory, final evals on the live site | Tested in the browser and read the screenshots myself; found the English-to-Hinglish and "cancelled" bugs; re-ran the failed requests and kept all reports |
